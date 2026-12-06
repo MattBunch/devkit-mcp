@@ -1,0 +1,55 @@
+name: Deploy DevKit production
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full reviewed public export commit that passed preview
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: devkit-production
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.revision }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check exact reviewed commit
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$REVISION" ]]
+          git merge-base --is-ancestor "$REVISION" origin/main
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm mcp:build
+      - name: Upload and deploy exact version
+        env:
+          REVISION: ${{ inputs.revision }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          config=workers/mcp/wrangler.jsonc
+          export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/devkit-version.jsonl"
+          pnpm exec wrangler versions upload -c "$config" --env production --message "$REVISION"
+          version=$(jq -ser '
+            map(select(.type == "version-upload"
+              and .worker_name == "mattbunch-devkit-mcp"
+              and .wrangler_environment == "production"))
+            | if length == 1 then .[0].version_id else error("Expected one production Worker upload") end
+          ' "$WRANGLER_OUTPUT_FILE_PATH")
+          [[ "$version" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]
+          pnpm exec wrangler versions deploy "$version@100%" -c "$config" --env production --yes
+      - run: pnpm mcp:smoke https://mcp.mattbunch.dev --public-paths

@@ -1,0 +1,9 @@
+export const systemPath = "/usr/sbin:/usr/bin:/sbin:/bin";
+export const commandLocale = "C";
+export const commandOutputLimit = 1024 * 1024;
+export const commandTimeoutMs = 60_000;
+export const stateDirectoryName = ".devkit";
+export const installLockName = "apply.lock";
+export const installReportName = "install-report.jsonl";
+export const privateDirectoryMode = 0o700;
+export const privateFileMode = 0o600;

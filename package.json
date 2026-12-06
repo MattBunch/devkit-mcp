@@ -1,0 +1,26 @@
+{
+  "name": "devkit-mcp",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "devkit": "node scripts/devkit/cli.ts",
+    "devkit:build": "node scripts/devkit/build.mjs",
+    "mcp:dev": "wrangler dev -c workers/mcp/wrangler.jsonc",
+    "mcp:build": "wrangler deploy -c workers/mcp/wrangler.jsonc --env preview --dry-run --outdir .wrangler/devkit-bundle",
+    "mcp:smoke": "node workers/mcp/tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@devkit/core": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "vitest": "4.1.11",
+    "wrangler": "4.149.0"
+  }
+}

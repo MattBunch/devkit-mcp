@@ -1,0 +1,21 @@
+{
+  "name": "mattbunch-devkit-mcp",
+  "main": "index.ts",
+  "compatibility_date": "2026-10-13",
+  "minify": true,
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "env": {
+    "preview": {
+      "name": "mattbunch-devkit-mcp-preview",
+      "workers_dev": true,
+      "preview_urls": false,
+    },
+    "production": {
+      "name": "mattbunch-devkit-mcp",
+      "workers_dev": false,
+      "preview_urls": false,
+    },
+  },
+}
