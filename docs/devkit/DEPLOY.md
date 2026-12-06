@@ -11,19 +11,36 @@ Record the exact standalone commit for both preview and production. After source
 ## Preview qualification
 
 1. Confirm the account is on Workers Free and has request headroom. From the approved standalone commit run `pnpm mcp:build` and record uncompressed and gzip size.
-2. After preview approval run `pnpm exec wrangler deploy -c workers/mcp/wrangler.jsonc --env preview` from that commit. Run `pnpm mcp:smoke <preview-base-url> --public-paths`. Record commit, Worker version, real Codex and Claude Code read-only calls, and MCP Inspector evidence.
+2. After preview approval run `pnpm exec wrangler deploy -c workers/mcp/wrangler.jsonc --env preview` from that commit. Run `pnpm mcp:smoke <preview-base-url> --public-paths`. Record the commit, Worker version, and read-only Codex and MCP Inspector results. Claude Code interoperability is optional.
 3. Pace the 700 timed requests as seven batches of 100 covering modern discovery, legacy initialization and discovery, typical and maximum-size plans, environment diff and resource reads. Keep the whole qualification run at or below 800 Worker requests. Record first requests, timed batches and client checks separately. Filter Cloudflare analytics to the exact Worker version and wait for the full window to populate. Require representative p99 CPU strictly below 8 ms, zero runtime resource errors, memory within the 128 MB isolate limit and an uncompressed bundle below 1 MiB. Verify the website before and after.
 
 ## Public routes and edge limits
 
 The public Streamable HTTP endpoint is `https://mcp.mattbunch.dev/devkit-mcp`. The health endpoint is `https://mcp.mattbunch.dev/devkit-mcp/health`. The website documentation remains at `https://mattbunch.dev/mcp/`. The legacy `/mcp` and `/health` paths remain available on the local and preview Worker.
 
-Before attaching the custom domain, use the zone dashboard or scoped WAF access to verify an available Free rate-limit slot and configure these rules:
+The Worker limits request bodies to 32 KiB, rejects browser origins on the MCP route, and rejects query strings, cookies and authorization headers there. Health is uncached and allows browser requests from the website origin. The tools validate inputs, return read-only plans, and cap tool results at about 128 KiB. The production Worker exposes its custom domain only.
 
-- Block requests matching `(http.host eq "mcp.mattbunch.dev" and not ((http.request.uri.path eq "/devkit-mcp" and http.request.method eq "POST") or (http.request.uri.path eq "/devkit-mcp/health" and http.request.method in {"GET" "HEAD"})))` with a custom rule.
-- Rate-limit `http.request.uri.path in {"/devkit-mcp" "/devkit-mcp/health"}` at 30 requests per IP per 10 seconds. Block excess requests for 10 seconds. Both paths are dedicated to the API, so the rule excludes the website's `/mcp/` page.
+The Free zone has room for a custom WAF rule. Its sole rate-limit rule is already used by the existing Leaked credential check. Keep that rule and the default response protections. The native Workers Rate Limiting binding runs inside an invocation and uses approximate counters per Cloudflare location. It can spare tool execution during bursts, but blocked requests still consume the shared Workers request allowance. Leave it out of the initial release. Reassess if real traffic shows a need to throttle valid-looking MCP calls.
 
-Pause cutover if an existing security rule conflicts or Free slots are unavailable. After domain attachment, verify ordinary MCP discovery and calls, a short burst returning HTTP 429, and website access. Let the rate-limit window clear between the burst and the full smoke suite. Track account usage in UTC. At 80,000 requests in a day, or sooner if projected MCP traffic threatens the website's remaining allowance, block the MCP hostname while investigating.
+In the dashboard, select **mattbunch.dev → Security → Security rules → Create rule → Custom rules**. Name the rule **DevKit MCP public routes only**, select **Edit expression**, and paste:
+
+```text
+(http.host eq "mcp.mattbunch.dev" and not (
+  (http.request.uri.path eq "/devkit-mcp" and http.request.method eq "POST")
+  or
+  (http.request.uri.path eq "/devkit-mcp/health" and http.request.method in {"GET" "HEAD"})
+))
+```
+
+Choose **Block** with the default response. Save as a draft if the cutover has yet to be approved. Enable the rule before attaching the custom domain. This blocks all other path and method combinations on the MCP hostname. The rule leaves the main website and its `/mcp/` documentation outside its scope.
+
+Track combined account usage in UTC. At 80,000 requests in a day, or sooner if projected MCP traffic threatens the website's remaining allowance, add a temporary custom rule named **DevKit MCP emergency stop** with action **Block** and this expression:
+
+```text
+(http.host eq "mcp.mattbunch.dev")
+```
+
+Enable the emergency rule only during an incident. Keep it disabled in normal operation. Once cutover is approved and the domain is attached, verify MCP discovery and a read-only call, GET and HEAD health, and HTTP 403 for an unsupported path or method. Check the website home and its `/mcp/` page after applying the rule.
 
 ## First production deployment
 
