@@ -1,0 +1,412 @@
+[
+  {
+    "name": "full Fedora ARM64",
+    "profile": "full",
+    "platform": {
+      "distro": "fedora",
+      "version": "44",
+      "arch": "arm64",
+      "wsl": "none"
+    },
+    "order": [
+      "bat",
+      "btop",
+      "cmake",
+      "curl",
+      "eza",
+      "fd",
+      "gcc",
+      "gh",
+      "git",
+      "jq",
+      "make",
+      "neovim",
+      "node",
+      "pnpm",
+      "python3",
+      "ripgrep",
+      "rsync",
+      "tmux",
+      "tree",
+      "uv",
+      "zsh",
+      "zsh-autosuggestions",
+      "zsh-syntax-highlighting"
+    ],
+    "compatibility": "eligible",
+    "configuration": [
+      "zsh",
+      "git",
+      "tmux"
+    ]
+  },
+  {
+    "name": "agentic Ubuntu",
+    "profile": "agentic",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "order": [
+      "curl",
+      "fd",
+      "gh",
+      "git",
+      "jq",
+      "node",
+      "pnpm",
+      "python3",
+      "ripgrep",
+      "rsync",
+      "uv"
+    ],
+    "compatibility": "eligible",
+    "configuration": [
+      "git"
+    ]
+  },
+  {
+    "name": "server Debian",
+    "profile": "server",
+    "platform": {
+      "distro": "debian",
+      "version": "13",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "order": [
+      "curl",
+      "fd",
+      "git",
+      "jq",
+      "nano",
+      "ripgrep",
+      "rsync",
+      "tmux"
+    ],
+    "compatibility": "eligible",
+    "configuration": [
+      "git",
+      "tmux"
+    ]
+  },
+  {
+    "name": "WSL profile on WSL2",
+    "profile": "wsl",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "wsl2"
+    },
+    "order": [
+      "curl",
+      "fd",
+      "git",
+      "jq",
+      "node",
+      "pnpm",
+      "python3",
+      "ripgrep",
+      "rsync",
+      "tmux",
+      "uv",
+      "zsh",
+      "zsh-autosuggestions",
+      "zsh-syntax-highlighting"
+    ],
+    "compatibility": "eligible",
+    "configuration": [
+      "zsh",
+      "git",
+      "tmux"
+    ]
+  },
+  {
+    "name": "WSL profile on native Linux",
+    "profile": "wsl",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "order": [
+      "curl",
+      "fd",
+      "git",
+      "jq",
+      "node",
+      "pnpm",
+      "python3",
+      "ripgrep",
+      "rsync",
+      "tmux",
+      "uv",
+      "zsh",
+      "zsh-autosuggestions",
+      "zsh-syntax-highlighting"
+    ],
+    "compatibility": "unsupported",
+    "reasons": {
+      "curl": "unsupported-platform",
+      "node": "unsupported-platform"
+    },
+    "configuration": []
+  },
+  {
+    "name": "custom empty and no inventory",
+    "profile": "custom",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "order": [],
+    "compatibility": "eligible",
+    "configuration": []
+  },
+  {
+    "name": "profile overlap never duplicates operations",
+    "profile": "minimal",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "include": [
+      "git",
+      "jq",
+      "git-lfs"
+    ],
+    "inventory": [
+      {
+        "id": "git",
+        "version": "2.46.0"
+      },
+      {
+        "id": "curl"
+      }
+    ],
+    "order": [
+      "curl",
+      "fd",
+      "git",
+      "git-lfs",
+      "jq",
+      "ripgrep",
+      "rsync"
+    ],
+    "compatibility": "eligible",
+    "states": {
+      "curl": "satisfied",
+      "git": "satisfied",
+      "fd": "missing"
+    },
+    "operations": [
+      "fd",
+      "git-lfs",
+      "jq",
+      "ripgrep",
+      "rsync"
+    ],
+    "configuration": [
+      "git"
+    ],
+    "checks": {
+      "fd": [
+        "executable",
+        "fdfind"
+      ]
+    }
+  },
+  {
+    "name": "only automatic operations on eligible target",
+    "profile": "minimal",
+    "platform": {
+      "distro": "alpine",
+      "version": "3.24",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "inventory": [],
+    "order": [
+      "curl",
+      "fd",
+      "git",
+      "jq",
+      "ripgrep",
+      "rsync"
+    ],
+    "compatibility": "preview",
+    "operations": [],
+    "states": {
+      "git": "missing"
+    },
+    "configuration": [
+      "git"
+    ]
+  },
+  {
+    "name": "known major mismatch and unknown version",
+    "profile": "custom",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "include": [
+      "node",
+      "pnpm"
+    ],
+    "inventory": [
+      {
+        "id": "node",
+        "version": "v22.9.0"
+      },
+      {
+        "id": "pnpm"
+      }
+    ],
+    "order": [
+      "node",
+      "pnpm"
+    ],
+    "compatibility": "eligible",
+    "states": {
+      "node": "mismatch",
+      "pnpm": "unknown"
+    },
+    "configuration": []
+  },
+  {
+    "name": "observed conflict outside selection",
+    "profile": "custom",
+    "platform": {
+      "distro": "fedora",
+      "version": "44",
+      "arch": "arm64",
+      "wsl": "none"
+    },
+    "include": [
+      "docker"
+    ],
+    "inventory": [
+      {
+        "id": "podman",
+        "version": "5.8.0"
+      }
+    ],
+    "order": [
+      "docker"
+    ],
+    "compatibility": "eligible",
+    "reasons": {
+      "docker": "conflicting-tool"
+    },
+    "configuration": []
+  },
+  {
+    "name": "desktop gate without locally present desktop",
+    "profile": "custom",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "include": [
+      "ghostty"
+    ],
+    "order": [
+      "ghostty"
+    ],
+    "compatibility": "eligible",
+    "reasons": {
+      "ghostty": "desktop-required"
+    },
+    "configuration": []
+  },
+  {
+    "name": "desktop manual module selected",
+    "profile": "custom",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none",
+      "desktop": "present"
+    },
+    "include": [
+      "ghostty"
+    ],
+    "order": [
+      "ghostty"
+    ],
+    "compatibility": "eligible",
+    "configuration": [
+      "ghostty"
+    ],
+    "checks": {
+      "ghostty": [
+        "executable",
+        "ghostty"
+      ]
+    }
+  },
+  {
+    "name": "missing facts leave state unknown",
+    "profile": "minimal",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "order": [
+      "curl",
+      "fd",
+      "git",
+      "jq",
+      "ripgrep",
+      "rsync"
+    ],
+    "compatibility": "eligible",
+    "states": {
+      "git": "unknown"
+    },
+    "configuration": [
+      "git"
+    ]
+  },
+  {
+    "name": "known release outside allowlist",
+    "profile": "minimal",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "22.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "inventory": [],
+    "order": [
+      "curl",
+      "fd",
+      "git",
+      "jq",
+      "ripgrep",
+      "rsync"
+    ],
+    "compatibility": "unsupported",
+    "operations": [],
+    "reasons": {
+      "git": "unsupported-platform"
+    },
+    "configuration": []
+  }
+]

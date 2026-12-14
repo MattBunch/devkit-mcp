@@ -22,3 +22,4 @@ export {
 } from "./schemas.ts";
 
 export * from "./distributions.ts";
+export { matchPortableTarget, parsePortable, PortableError, portableByteLimit } from "./portable.ts";

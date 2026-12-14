@@ -1,0 +1,180 @@
+name: Native validation
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      native: ${{ steps.scope.outputs.native }}
+      typescript: ${{ steps.scope.outputs.typescript }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select checks
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          native=false
+          typescript=false
+          if [[ -z "$BASE" ]]; then
+            native=true
+            typescript=true
+          else
+            changed=$(git diff --name-only "$BASE" HEAD)
+            while IFS= read -r path; do
+              case "$path" in
+                native/*|.github/workflows/native-ci.yml)
+                  native=true
+                  ;;
+                packages/devkit/*|scripts/devkit/*|workers/mcp/*|package.json|pnpm-lock.yaml|pnpm-workspace.yaml)
+                  native=true
+                  typescript=true
+                  ;;
+              esac
+              case "$path" in
+                native/internal/catalogue/*|native/internal/manifest/*|native/internal/platform/*|native/internal/resolver/*|native/internal/provision/*|.github/workflows/native-ci.yml)
+                  typescript=true
+                  ;;
+              esac
+            done <<< "$changed"
+          fi
+          printf 'native=%s\ntypescript=%s\n' "$native" "$typescript" >> "$GITHUB_OUTPUT"
+
+  typescript:
+    needs: changes
+    if: needs.changes.outputs.typescript == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.21.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/devkit/generate-native-catalogue.mjs --check
+      - run: pnpm test
+      - run: pnpm devkit:build
+      - run: pnpm mcp:build
+      - name: Local MCP smoke
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          pnpm mcp:dev --ip 127.0.0.1 --port 8789 > "$RUNNER_TEMP/devkit-worker.log" 2>&1 &
+          worker=$!
+          trap 'kill "$worker" 2>/dev/null || true' EXIT
+          for ((attempt = 0; attempt < 30; attempt++)); do
+            if curl -fsS http://127.0.0.1:8789/devkit-mcp/health >/dev/null; then
+              pnpm mcp:smoke http://127.0.0.1:8789 --public-paths
+              exit
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/devkit-worker.log" >&2
+          exit 1
+
+  go:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: native
+    env:
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - name: Formatting
+        run: |
+          unformatted=$(gofmt -l cmd internal)
+          if [[ -n "$unformatted" ]]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Race detector
+        env:
+          CGO_ENABLED: '1'
+        run: go test -race ./...
+      - name: Dependency and standard-library audit
+        if: matrix.arch == 'amd64'
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - run: ./scripts/build.sh
+      - name: Qualify standalone runtime with Podman
+        env:
+          EVENT: ${{ github.event_name }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/devkit-schema"
+          "$RUNNER_TEMP/devkit-schema/bin/pip" install jsonschema==4.23.0
+          export PATH="$RUNNER_TEMP/devkit-schema/bin:$PATH"
+          mode=--smoke
+          if [[ "$EVENT" == workflow_dispatch && "$ARCH" == amd64 ]]; then
+            mode=--full
+          fi
+          ./scripts/qualify.sh "$mode" --pull
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: devkit-native-evidence-${{ matrix.arch }}
+          path: native/dist/
+          if-no-files-found: ignore
+
+  validation:
+    name: Native validation
+    needs: [changes, typescript, go]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require selected checks
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          TYPESCRIPT: ${{ needs.typescript.result }}
+          GO: ${{ needs.go.result }}
+          EXPECT_TYPESCRIPT: ${{ needs.changes.outputs.typescript }}
+          EXPECT_GO: ${{ needs.changes.outputs.native }}
+        run: |
+          test "$CHANGES" = success
+          if [[ "$EXPECT_TYPESCRIPT" == true ]]; then
+            test "$TYPESCRIPT" = success
+          else
+            test "$EXPECT_TYPESCRIPT" = false
+            test "$TYPESCRIPT" = skipped
+          fi
+          if [[ "$EXPECT_GO" == true ]]; then
+            test "$GO" = success
+          else
+            test "$EXPECT_GO" = false
+            test "$GO" = skipped
+          fi

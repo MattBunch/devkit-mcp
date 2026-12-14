@@ -1,0 +1,11 @@
+# name tag architecture digest distro version policy manager
+ubuntu-24.04	docker.io/library/ubuntu:24.04	amd64	sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486	ubuntu	24.04	eligible	apt-get
+ubuntu-26.04	docker.io/library/ubuntu:26.04	amd64	sha256:59ece4bf6b7ecc5850550e13c2703fd252715fa4b0108bddb402651f68274c4c	ubuntu	26.04	eligible	apt-get
+debian-13	docker.io/library/debian:13-slim	amd64	sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d	debian	13	eligible	dpkg-query
+fedora-44	quay.io/fedora/fedora-minimal:44	amd64	sha256:9563de9d29e178791d844ef0a06d8296af533b3105564b6e9bbad820541857ac	fedora	44	eligible	rpm
+fedora-45	quay.io/fedora/fedora-minimal:45	amd64	sha256:d70e5e637cbfd64b404d1433a1d8bd683ef09596afa6251718d0a28450cc8687	fedora	45	eligible	rpm
+arch	docker.io/library/archlinux:base	amd64	sha256:0324bd70c1c4b19f8fbaf4e3e288445ca85fda2b511567e8696e6c395e6c6917	arch	rolling	preview	pacman
+alpine	docker.io/library/alpine:3.24	amd64	sha256:0f49f331d9212aff11b932863be4eb01cdf962969aa86dab7d1ee21ac6f5f52b	alpine	any	preview	apk
+void	ghcr.io/void-linux/void-glibc:latest	amd64	sha256:7eb55c4f61cd20f71945769737252f65a9b247bbbd66d899e7080bac5326f243	void	rolling	preview	xbps-query
+ubuntu-24.04	docker.io/library/ubuntu:24.04	arm64	sha256:0441d7a15b4d567b3e581c598cea45bd2f38cb2834c3b706550c8bebf075064f	ubuntu	24.04	eligible	apt-get
+debian-13	docker.io/library/debian:13-slim	arm64	sha256:65d15c0ac2dd6639a130a05ffaf36b9d60697ef8d07125d79aecaaa9871bc97b	debian	13	eligible	dpkg-query

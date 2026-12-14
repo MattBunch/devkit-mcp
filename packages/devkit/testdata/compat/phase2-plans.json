@@ -1,0 +1,214 @@
+[
+  {
+    "name": "minimal Ubuntu defaults",
+    "profile": "minimal",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "compatibility": "eligible",
+    "items": [
+      {
+        "id": "curl",
+        "packageName": "curl",
+        "strategy": "native",
+        "reason": null
+      },
+      {
+        "id": "fd",
+        "packageName": "fd-find",
+        "strategy": "native",
+        "reason": null
+      },
+      {
+        "id": "git",
+        "packageName": "git",
+        "strategy": "native",
+        "reason": null
+      },
+      {
+        "id": "jq",
+        "packageName": "jq",
+        "strategy": "native",
+        "reason": null
+      },
+      {
+        "id": "ripgrep",
+        "packageName": "ripgrep",
+        "strategy": "native",
+        "reason": null
+      },
+      {
+        "id": "rsync",
+        "packageName": "rsync",
+        "strategy": "native",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "name": "required exclusion wins over explicit selection",
+    "profile": "custom",
+    "platform": {
+      "distro": "debian",
+      "version": "13",
+      "arch": "arm64",
+      "wsl": "none"
+    },
+    "include": [
+      "git",
+      "git-lfs",
+      "pnpm"
+    ],
+    "exclude": [
+      "node",
+      "git"
+    ],
+    "compatibility": "eligible",
+    "items": [
+      {
+        "id": "git-lfs",
+        "packageName": "git-lfs",
+        "strategy": "blocked",
+        "reason": "excluded-dependency"
+      },
+      {
+        "id": "pnpm",
+        "packageName": null,
+        "strategy": "blocked",
+        "reason": "excluded-dependency"
+      }
+    ]
+  },
+  {
+    "name": "manual and native container tools conflict",
+    "profile": "custom",
+    "platform": {
+      "distro": "fedora",
+      "version": "44",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "include": [
+      "podman",
+      "docker"
+    ],
+    "compatibility": "eligible",
+    "items": [
+      {
+        "id": "docker",
+        "packageName": null,
+        "strategy": "blocked",
+        "reason": "conflicting-tool"
+      },
+      {
+        "id": "podman",
+        "packageName": "podman",
+        "strategy": "blocked",
+        "reason": "conflicting-tool"
+      }
+    ]
+  },
+  {
+    "name": "Arch mappings remain advisory",
+    "profile": "custom",
+    "platform": {
+      "distro": "arch",
+      "version": "rolling",
+      "arch": "x86_64",
+      "wsl": "none"
+    },
+    "include": [
+      "sqlite",
+      "git-delta"
+    ],
+    "compatibility": "preview",
+    "items": [
+      {
+        "id": "git",
+        "packageName": "git",
+        "strategy": "manual",
+        "reason": null
+      },
+      {
+        "id": "git-delta",
+        "packageName": "git-delta",
+        "strategy": "manual",
+        "reason": null
+      },
+      {
+        "id": "sqlite",
+        "packageName": "sqlite",
+        "strategy": "manual",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "name": "Arch ARM64 has unsupported policy",
+    "profile": "custom",
+    "platform": {
+      "distro": "arch",
+      "version": "rolling",
+      "arch": "arm64",
+      "wsl": "none"
+    },
+    "include": [
+      "git"
+    ],
+    "compatibility": "unsupported",
+    "items": [
+      {
+        "id": "git",
+        "packageName": "git",
+        "strategy": "blocked",
+        "reason": "unsupported-platform"
+      }
+    ]
+  },
+  {
+    "name": "dependency expansion is deterministic",
+    "profile": "custom",
+    "platform": {
+      "distro": "ubuntu",
+      "version": "24.04",
+      "arch": "x86_64",
+      "wsl": "wsl2"
+    },
+    "include": [
+      "pnpm",
+      "mcp-inspector",
+      "node",
+      "ghostty"
+    ],
+    "compatibility": "eligible",
+    "items": [
+      {
+        "id": "ghostty",
+        "packageName": null,
+        "strategy": "blocked",
+        "reason": "native-linux-only"
+      },
+      {
+        "id": "node",
+        "packageName": null,
+        "strategy": "manual",
+        "reason": null
+      },
+      {
+        "id": "mcp-inspector",
+        "packageName": null,
+        "strategy": "manual",
+        "reason": null
+      },
+      {
+        "id": "pnpm",
+        "packageName": null,
+        "strategy": "manual",
+        "reason": null
+      }
+    ]
+  }
+]

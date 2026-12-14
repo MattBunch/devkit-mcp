@@ -1,6 +1,6 @@
 # DevKit MCP
 
-DevKit resolves Linux workstation selections into deterministic plans. The website, stateless MCP endpoint and local CLI consume the same TypeScript catalogue.
+DevKit resolves Linux workstation selections into deterministic plans. The stateless MCP endpoint and TypeScript CLI consume a typed projection of the shared DevKit catalogue. DevKit Native embeds the same release data for offline use.
 
 ```mermaid
 flowchart LR
@@ -19,6 +19,7 @@ Use Node 24 and the repository's pnpm version. Install with `pnpm install --froz
 pnpm devkit doctor --json
 pnpm devkit plan --profile minimal
 pnpm devkit diff --profile minimal
+pnpm devkit apply --profile minimal --dry-run --json
 pnpm devkit apply --profile minimal
 pnpm devkit verify --profile minimal
 pnpm devkit upgrade --profile minimal
@@ -29,6 +30,8 @@ Use `--manifest devkit-environment.json` in place of `--profile` to review a dow
 After deployment, configure the client with `codex mcp add mattbunch --url https://mcp.mattbunch.dev/devkit-mcp` or `claude mcp add --transport http mattbunch https://mcp.mattbunch.dev/devkit-mcp`. Ask the agent to discover the profiles, review the local inventory, and use `setup_dev_environment` to generate a dry-run. Run and approve apply in your own terminal. The official MCP Inspector can independently run discovery and calls.
 
 ## Compatibility and package sources
+
+Both local CLIs support `validate --manifest FILE`, `diff`, `verify`, an advisory `upgrade`, and interactive install-only `apply`. Use `apply --dry-run --json` to inspect the local manager preview before making changes. See [Native provisioning and recovery](../../native/README.md#controlled-provisioning). The hosted MCP cannot approve or perform these transactions.
 
 Initial mappings target Fedora 44/45, Ubuntu 24.04/26.04 and Debian 13 on x86_64 and ARM64, plus eligible Ubuntu and Debian WSL2 variants. Eligibility means the resolver has a candidate mapping. It is not a test result. Confirm inventory, repository availability, packages and executables on the target. Arch x86_64 is planning-only because partial upgrades are unsupported. Unknown platforms and WSL1 block apply. Systemd presence is informational. The CLI leaves service enablement and Windows changes to the user.
 
@@ -48,6 +51,8 @@ Full and Agentic include manual setup entries for Node/pnpm and several vendor t
 Hosted CPU qualification and production smoke tests belong to the approved release procedure.
 
 ## Extend a release
+
+Edit the [shared catalogue JSON](../../packages/devkit/data/catalogue.json) and generate both projections with `node scripts/devkit/generate-native-catalogue.mjs`. Keep published digest entries and add a new manifest version for changed public data.
 
 - Add a catalogue item with a unique stable ID, category, description, dependencies, executable, and validated native mapping or official manual source. Check actual package availability and executable naming per architecture and distro release.
 - Compose a profile from existing IDs in the catalogue. An exclusion that breaks a required dependency blocks it and its dependants.

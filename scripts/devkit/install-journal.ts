@@ -1,6 +1,9 @@
 import {
   appendFileSync,
   closeSync,
+  constants,
+  fstatSync,
+  fsyncSync,
   fchmodSync,
   lstatSync,
   mkdirSync,
@@ -39,22 +42,35 @@ function ensurePrivateDirectory(directory: string) {
   }
 }
 
-function ensurePrivateReport(path: string) {
+function openPrivateReport(path: string) {
+  let fd: number;
   try {
-    closeSync(openSync(path, "ax", privateFileMode));
-  } catch (error) {
-    if (!isAlreadyPresent(error)) {
-      throw error;
-    }
-  }
-  const stat = lstatSync(path);
-  if (
-    !stat.isFile() ||
-    stat.nlink !== 1 ||
-    stat.uid !== process.getuid?.() ||
-    stat.mode & 0o077
-  ) {
+    fd = openSync(
+      path,
+      constants.O_WRONLY |
+        constants.O_CREAT |
+        constants.O_APPEND |
+        constants.O_NOFOLLOW |
+        constants.O_NONBLOCK,
+      privateFileMode,
+    );
+  } catch {
     throw new Error("DevKit report must be a private regular file.");
+  }
+  try {
+    const stat = fstatSync(fd);
+    if (
+      !stat.isFile() ||
+      stat.nlink !== 1 ||
+      stat.uid !== process.getuid?.() ||
+      (stat.mode & 0o777) !== privateFileMode
+    ) {
+      throw new Error("DevKit report must be a private regular file.");
+    }
+    return fd;
+  } catch (error) {
+    closeSync(fd);
+    throw error;
   }
 }
 
@@ -67,9 +83,15 @@ export function withInstallJournal(
   const fd = openSync(lock, "wx", privateFileMode);
   try {
     fchmodSync(fd, privateFileMode);
-    const report = join(directory, installReportName);
-    ensurePrivateReport(report);
-    run((entry) => appendFileSync(report, JSON.stringify(entry) + "\n"));
+    const report = openPrivateReport(join(directory, installReportName));
+    try {
+      run((entry) => {
+        appendFileSync(report, JSON.stringify(entry) + "\n");
+        fsyncSync(report);
+      });
+    } finally {
+      closeSync(report);
+    }
   } finally {
     closeSync(fd);
     unlinkSync(lock);

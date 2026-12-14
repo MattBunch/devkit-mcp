@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DevKit Native Doctor v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "build",
+    "platform",
+    "environment",
+    "privileges",
+    "packageManagers",
+    "tools",
+    "warnings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "build": {
+      "$ref": "#/$defs/build"
+    },
+    "platform": {
+      "$ref": "#/$defs/platform"
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    },
+    "privileges": {
+      "$ref": "#/$defs/privileges"
+    },
+    "packageManagers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/executable"
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tool"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/warning"
+      }
+    }
+  },
+  "$defs": {
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "revision",
+        "goos",
+        "goarch",
+        "goVersion",
+        "manifestVersion",
+        "catalogueDigest"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "goos": {
+          "const": "linux"
+        },
+        "goarch": {
+          "enum": [
+            "amd64",
+            "arm64"
+          ]
+        },
+        "goVersion": {
+          "type": "string"
+        },
+        "manifestVersion": {
+          "type": "string"
+        },
+        "catalogueDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "osReleaseId",
+        "name",
+        "versionId",
+        "distro",
+        "version",
+        "family",
+        "kernelRelease",
+        "arch",
+        "recognized",
+        "devkitStatus",
+        "automationEligible"
+      ],
+      "properties": {
+        "os": {
+          "const": "linux"
+        },
+        "osReleaseId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "versionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "distro": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "kernelRelease": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "arch": {
+          "enum": [
+            "x86_64",
+            "arm64",
+            "unknown"
+          ]
+        },
+        "recognized": {
+          "type": "boolean"
+        },
+        "devkitStatus": {
+          "enum": [
+            "eligible",
+            "preview",
+            "unsupported"
+          ]
+        },
+        "automationEligible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wsl",
+        "container",
+        "vm",
+        "systemd",
+        "desktop"
+      ],
+      "properties": {
+        "wsl": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "none",
+                "wsl1",
+                "wsl2",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "container": {
+          "$ref": "#/$defs/environmentObservation"
+        },
+        "vm": {
+          "$ref": "#/$defs/environmentObservation"
+        },
+        "systemd": {
+          "enum": [
+            "present",
+            "unknown"
+          ]
+        },
+        "desktop": {
+          "enum": [
+            "present",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "environmentObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "detected",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "privileges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uid",
+        "euid",
+        "isRoot",
+        "effectiveCapabilities",
+        "escalationTools"
+      ],
+      "properties": {
+        "uid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "euid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "isRoot": {
+          "type": "boolean"
+        },
+        "effectiveCapabilities": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{1,16}$"
+        },
+        "escalationTools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/executable"
+          }
+        }
+      }
+    },
+    "executable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "availability"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "availability": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "catalogueId",
+        "executable",
+        "availability",
+        "version",
+        "versionSource"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "catalogueId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "availability": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "versionSource": {
+          "enum": [
+            null,
+            "dpkg-status"
+          ]
+        }
+      }
+    },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
