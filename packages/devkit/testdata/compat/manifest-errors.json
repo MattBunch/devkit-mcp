@@ -1,0 +1,80 @@
+[
+  {
+    "name": "schema version",
+    "find": "\"schemaVersion\": 1",
+    "replace": "\"schemaVersion\": 3",
+    "code": "manifest_schema_unsupported"
+  },
+  {
+    "name": "manifest version",
+    "find": "\"0.2.0\"",
+    "replace": "\"0.3.0\"",
+    "code": "manifest_version_mismatch"
+  },
+  {
+    "name": "digest",
+    "find": "9b3c419dadefde5597e35cf577c70b2bc11240f40034753b334c926134281cd3",
+    "replace": "0000000000000000000000000000000000000000000000000000000000000000",
+    "code": "catalogue_digest_mismatch"
+  },
+  {
+    "name": "duplicate escaped key",
+    "find": "\"profile\":",
+    "replace": "\"prof\\u0069le\":\"minimal\",\"profile\":",
+    "code": "invalid_manifest"
+  },
+  {
+    "name": "duplicate platform key",
+    "find": "\"distro\":",
+    "replace": "\"distro\":\"fedora\",\"distro\":",
+    "code": "invalid_manifest"
+  },
+  {
+    "name": "unknown key",
+    "find": "\"profile\":",
+    "replace": "\"command\":\"fixture\",\"profile\":",
+    "code": "invalid_manifest"
+  },
+  {
+    "name": "invalid profile",
+    "find": "\"minimal\"",
+    "replace": "\"unknown\"",
+    "code": "unknown_profile"
+  },
+  {
+    "name": "invalid ID",
+    "find": "\"git-lfs\"",
+    "replace": "\"unknown\"",
+    "code": "unknown_package"
+  },
+  {
+    "name": "duplicate ID",
+    "find": "\"git-lfs\"",
+    "replace": "\"git-lfs\",\"git-lfs\"",
+    "code": "duplicate_package"
+  },
+  {
+    "name": "invalid arch",
+    "find": "\"x86_64\"",
+    "replace": "\"amd64\"",
+    "code": "invalid_platform"
+  },
+  {
+    "name": "invalid desktop",
+    "find": "\"absent\"",
+    "replace": "42",
+    "code": "invalid_manifest"
+  },
+  {
+    "name": "invalid array",
+    "find": "\"git-lfs\"",
+    "replace": "{\"id\":\"git-lfs\"}",
+    "code": "invalid_manifest"
+  },
+  {
+    "name": "invalid JSON",
+    "find": "\"ubuntu\"",
+    "replace": "[",
+    "code": "invalid_manifest"
+  }
+]

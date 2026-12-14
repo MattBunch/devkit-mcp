@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DevKit Native offline plan v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "manifestVersion",
+    "digest",
+    "profile",
+    "platform",
+    "compatibility",
+    "items",
+    "operations",
+    "checks",
+    "configuration",
+    "warnings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "manifestVersion": {
+      "type": "string"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "platform": {
+      "$ref": "#/$defs/target"
+    },
+    "compatibility": {
+      "enum": [
+        "eligible",
+        "preview",
+        "unsupported"
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    },
+    "configuration": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/configuration"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "planning-only-platform",
+          "unsupported-platform",
+          "package-inventory-incomplete"
+        ]
+      }
+    },
+    "guide": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "target": {
+      "type": "object",
+      "required": [
+        "distro",
+        "version",
+        "arch",
+        "wsl"
+      ],
+      "properties": {
+        "distro": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "arch": {
+          "enum": [
+            "x86_64",
+            "arm64",
+            "unknown"
+          ]
+        },
+        "wsl": {
+          "enum": [
+            "none",
+            "wsl1",
+            "wsl2",
+            "unknown"
+          ]
+        },
+        "desktop": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        },
+        "systemd": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "dependencies",
+        "packageName",
+        "executable",
+        "state",
+        "version",
+        "reason",
+        "strategy",
+        "source",
+        "repositoryAvailability"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "packageName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "enum": [
+            "unknown",
+            "missing",
+            "satisfied",
+            "mismatch"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "enum": [
+            null,
+            "unsupported-platform",
+            "excluded-dependency",
+            "conflicting-tool",
+            "native-linux-only",
+            "desktop-required",
+            "blocked-dependency"
+          ]
+        },
+        "strategy": {
+          "enum": [
+            "native",
+            "manual",
+            "blocked"
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repositoryAvailability": {
+          "enum": [
+            null,
+            "unverified"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "operation": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "packageName",
+        "privilege",
+        "repositoryAvailability"
+      ],
+      "properties": {
+        "kind": {
+          "const": "native-install"
+        },
+        "id": {
+          "type": "string"
+        },
+        "packageName": {
+          "type": "string"
+        },
+        "privilege": {
+          "const": "administrator"
+        },
+        "repositoryAvailability": {
+          "const": "unverified"
+        }
+      },
+      "additionalProperties": false
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "executable",
+            "native-package",
+            "manual"
+          ]
+        },
+        "expected": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "configuration": {
+      "type": "object",
+      "required": [
+        "id",
+        "repository",
+        "revision",
+        "prerequisites",
+        "footprint",
+        "limitation",
+        "status",
+        "review"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "footprint": {
+          "type": "string"
+        },
+        "limitation": {
+          "type": "string"
+        },
+        "status": {
+          "const": "manual"
+        },
+        "review": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

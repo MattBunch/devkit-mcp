@@ -1,0 +1,144 @@
+[
+  {
+    "name": "APT install with dependency",
+    "manager": "apt-get",
+    "status": 0,
+    "output": "Reading package lists...\n0 upgraded, 2 newly installed, 0 to remove and 1 not upgraded.\nInst libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nInst jq (1.7.1-1 Ubuntu:noble [amd64])\nConf libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nConf jq (1.7.1-1 Ubuntu:noble [amd64])\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": [
+      {
+        "package": "libjq1",
+        "version": "1.7.1-1",
+        "source": "Ubuntu:noble [amd64]"
+      },
+      {
+        "package": "jq",
+        "version": "1.7.1-1",
+        "source": "Ubuntu:noble [amd64]"
+      }
+    ]
+  },
+  {
+    "name": "APT rejects removal summary",
+    "manager": "apt-get",
+    "status": 0,
+    "output": "Reading package lists...\n0 upgraded, 2 newly installed, 1 to remove and 1 not upgraded.\nInst libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nInst jq (1.7.1-1 Ubuntu:noble [amd64])\nConf libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nConf jq (1.7.1-1 Ubuntu:noble [amd64])\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  },
+  {
+    "name": "APT rejects explicit removal",
+    "manager": "apt-get",
+    "status": 0,
+    "output": "Reading package lists...\n0 upgraded, 2 newly installed, 0 to remove and 1 not upgraded.\nInst libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nInst jq (1.7.1-1 Ubuntu:noble [amd64])\nConf libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nConf jq (1.7.1-1 Ubuntu:noble [amd64])\nRemv curl [1.0]\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  },
+  {
+    "name": "APT rejects upgrade row",
+    "manager": "apt-get",
+    "status": 0,
+    "output": "Reading package lists...\n1 upgraded, 2 newly installed, 0 to remove and 1 not upgraded.\nInst libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nInst jq [1.6] (1.7.1-1 Ubuntu:noble [amd64])\nConf libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nConf jq (1.7.1-1 Ubuntu:noble [amd64])\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  },
+  {
+    "name": "APT rejects incomplete configuration",
+    "manager": "apt-get",
+    "status": 0,
+    "output": "Reading package lists...\n0 upgraded, 2 newly installed, 0 to remove and 1 not upgraded.\nInst libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nInst jq (1.7.1-1 Ubuntu:noble [amd64])\nConf libjq1 (1.7.1-1 Ubuntu:noble [amd64])\n\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  },
+  {
+    "name": "APT rejects missing requested package",
+    "manager": "apt-get",
+    "status": 0,
+    "output": "Reading package lists...\n0 upgraded, 2 newly installed, 0 to remove and 1 not upgraded.\nInst libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nInst jq (1.7.1-1 Ubuntu:noble [amd64])\nConf libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nConf jq (1.7.1-1 Ubuntu:noble [amd64])\n",
+    "requested": [
+      "tmux"
+    ],
+    "changes": null
+  },
+  {
+    "name": "APT rejects failed simulator",
+    "manager": "apt-get",
+    "status": 100,
+    "output": "Reading package lists...\n0 upgraded, 2 newly installed, 0 to remove and 1 not upgraded.\nInst libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nInst jq (1.7.1-1 Ubuntu:noble [amd64])\nConf libjq1 (1.7.1-1 Ubuntu:noble [amd64])\nConf jq (1.7.1-1 Ubuntu:noble [amd64])\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  },
+  {
+    "name": "DNF install with dependency",
+    "manager": "dnf5",
+    "status": 1,
+    "output": "Updating and loading repositories:\nRepositories loaded.\nOperation aborted by the user.\nPackage    Arch   Version         Repository      Size\nInstalling:\n jq        x86_64 0:1.8.1-3.fc44  updates    465.4 KiB\nInstalling dependencies:\n oniguruma x86_64 0:6.9.10-4.fc44 fedora     770.9 KiB\n\nTransaction Summary:\n Installing:         2 packages\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": [
+      {
+        "package": "jq:x86_64",
+        "version": "0:1.8.1-3.fc44",
+        "source": "updates"
+      },
+      {
+        "package": "oniguruma:x86_64",
+        "version": "0:6.9.10-4.fc44",
+        "source": "fedora"
+      }
+    ]
+  },
+  {
+    "name": "DNF rejects replacement",
+    "manager": "dnf5",
+    "status": 1,
+    "output": "Updating and loading repositories:\nRepositories loaded.\nOperation aborted by the user.\nPackage    Arch   Version         Repository      Size\nInstalling:\n jq        x86_64 0:1.8.1-3.fc44  updates    465.4 KiB\nInstalling dependencies:\n oniguruma x86_64 0:6.9.10-4.fc44 fedora     770.9 KiB\n\nTransaction Summary:\n Installing:         2 packages\nReplacing:\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  },
+  {
+    "name": "DNF rejects an unrecognized transaction row",
+    "manager": "dnf5",
+    "status": 1,
+    "output": "Updating and loading repositories:\nRepositories loaded.\nOperation aborted by the user.\nPackage    Arch   Version         Repository      Size\nInstalling:\n jq        x86_64 0:1.8.1-3.fc44  updates    465.4 KiB\nInstalling dependencies:\n arbitrary-transaction-rendering\n\nTransaction Summary:\n Installing:         2 packages\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  },
+  {
+    "name": "DNF rejects count mismatch",
+    "manager": "dnf5",
+    "status": 1,
+    "output": "Updating and loading repositories:\nRepositories loaded.\nOperation aborted by the user.\nPackage    Arch   Version         Repository      Size\nInstalling:\n jq        x86_64 0:1.8.1-3.fc44  updates    465.4 KiB\nInstalling dependencies:\n oniguruma x86_64 0:6.9.10-4.fc44 fedora     770.9 KiB\n\nTransaction Summary:\n Installing:         3 packages\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  },
+  {
+    "name": "DNF rejects another kind of error",
+    "manager": "dnf5",
+    "status": 1,
+    "output": "Updating and loading repositories:\nRepositories loaded.\nerror: solver failed\nPackage    Arch   Version         Repository      Size\nInstalling:\n jq        x86_64 0:1.8.1-3.fc44  updates    465.4 KiB\nInstalling dependencies:\n oniguruma x86_64 0:6.9.10-4.fc44 fedora     770.9 KiB\n\nTransaction Summary:\n Installing:         2 packages\n",
+    "requested": [
+      "jq"
+    ],
+    "changes": null
+  }
+]

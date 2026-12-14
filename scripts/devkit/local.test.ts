@@ -40,9 +40,29 @@ describe("native transaction construction", () => {
       plan.operations[1],
     ];
     expect(transaction(plan)).toEqual({
-      manager: "dnf",
-      preview: ["--cacheonly", "--assumeno", "install", "fd-find", "curl"],
-      apply: ["--setopt=metadata_expire=-1", "install", "fd-find", "curl"],
+      manager: "dnf5",
+      names: ["fd-find", "curl"],
+      preview: [
+        "--cacheonly",
+        "--assumeno",
+        "--setopt=install_weak_deps=False",
+        "--setopt=obsoletes=False",
+        "--setopt=*.gpgcheck=True",
+        "install",
+        "--no-allow-downgrade",
+        "fd-find",
+        "curl",
+      ],
+      apply: [
+        "--setopt=metadata_expire=-1",
+        "--setopt=install_weak_deps=False",
+        "--setopt=obsoletes=False",
+        "--setopt=*.gpgcheck=True",
+        "install",
+        "--no-allow-downgrade",
+        "fd-find",
+        "curl",
+      ],
     });
   });
 
@@ -54,8 +74,24 @@ describe("native transaction construction", () => {
       plan.operations = [plan.operations[0]];
       expect(transaction(plan)).toEqual({
         manager: "apt-get",
-        preview: ["-s", "--no-remove", "install", "curl"],
-        apply: ["--no-remove", "install", "curl"],
+        names: ["curl"],
+        preview: [
+          "-s",
+          "--no-remove",
+          "--no-install-recommends",
+          "-o",
+          "APT::Get::AllowUnauthenticated=false",
+          "install",
+          "curl",
+        ],
+        apply: [
+          "--no-remove",
+          "--no-install-recommends",
+          "-o",
+          "APT::Get::AllowUnauthenticated=false",
+          "install",
+          "curl",
+        ],
       });
     },
   );

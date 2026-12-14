@@ -1,0 +1,19 @@
+{
+  "profile": "minimal",
+  "platform": {
+    "distro": "ubuntu",
+    "version": "24.04",
+    "arch": "x86_64",
+    "wsl": "none",
+    "desktop": "absent"
+  },
+  "include": [
+    "git-lfs"
+  ],
+  "exclude": [
+    "ripgrep"
+  ],
+  "schemaVersion": 1,
+  "manifestVersion": "0.2.0",
+  "digest": "9b3c419dadefde5597e35cf577c70b2bc11240f40034753b334c926134281cd3"
+}

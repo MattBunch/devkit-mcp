@@ -23,6 +23,7 @@ import {
   commandTimeoutMs,
   systemPath,
 } from "./devkit.constants.ts";
+import { packageSnapshot } from "./package-state.ts";
 function runCommand(
   file: string,
   args: string[],
@@ -105,8 +106,12 @@ function findExecutable(name: string, path = process.env.PATH ?? "") {
     });
 }
 
-export function inspect(platform: Platform): Inventory {
+export function inspect(platform: Platform, forApply = false): Inventory {
   const { distro } = platform;
+  if (forApply && !["ubuntu", "debian", "fedora"].includes(distro)) {
+    return [];
+  }
+  const snapshot = forApply ? packageSnapshot(platform) : undefined;
   const mapped = mappedDistros.some((id) => id === distro);
   return catalogue.flatMap((definition) => {
     const pkg =
@@ -115,6 +120,15 @@ export function inspect(platform: Platform): Inventory {
       (distro === "unknown" ? undefined : definition.binaries?.[distro]) ??
       definition.executable;
     if (pkg) {
+      if (snapshot) {
+        const version = snapshot.get(pkg);
+        if (version === "") {
+          throw new Error(
+            "Ambiguous native package version. Check the package database.",
+          );
+        }
+        return version ? [{ id: definition.id, version }] : [];
+      }
       const query =
         distro === "fedora"
           ? command("rpm", ["-q", "--qf", "%{VERSION}-%{RELEASE}", pkg])
@@ -127,7 +141,7 @@ export function inspect(platform: Platform): Inventory {
           ? output
           : distro === "arch"
             ? output?.split(" ")[1]
-            : output?.match(/^install ok installed (\S+)$/)?.[1];
+            : output?.match(/^(?:install|hold) ok installed (\S+)$/)?.[1];
       if (
         query.status === 0 &&
         version &&
@@ -136,10 +150,10 @@ export function inspect(platform: Platform): Inventory {
         return [{ id: definition.id, version }];
       }
     }
-    if (executable && (!pkg || definition.major)) {
+    if (executable && (!pkg || (definition.major && !forApply))) {
       const program = findExecutable(executable);
       if (program) {
-        if (!definition.major) {
+        if (!definition.major || forApply) {
           return [{ id: definition.id }];
         }
         const query = runCommand(program, ["--version"], {
@@ -157,25 +171,7 @@ export function inspect(platform: Platform): Inventory {
   });
 }
 
-export function transaction(plan: Plan) {
-  const packages = [
-    ...new Set(plan.operations.map(({ packageName }) => packageName)),
-  ];
-  if (packages.some((name) => !/^[a-z0-9][a-z0-9.+-]+$/i.test(name))) {
-    throw new Error("Invalid distribution package mapping.");
-  }
-  return plan.platform.distro === "fedora"
-    ? {
-        manager: "dnf",
-        preview: ["--cacheonly", "--assumeno", "install", ...packages],
-        apply: ["--setopt=metadata_expire=-1", "install", ...packages],
-      }
-    : {
-        manager: "apt-get",
-        preview: ["-s", "--no-remove", "install", ...packages],
-        apply: ["--no-remove", "install", ...packages],
-      };
-}
+export { transaction } from "./transaction.ts";
 
 export function verify(plan: Plan) {
   return plan.items.map((item) => {

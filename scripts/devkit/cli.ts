@@ -1,10 +1,8 @@
-import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
   catalogueDigest,
-  manifestVersion,
-  platformStatus,
-  portableSchema,
+  matchPortableTarget,
+  PortableError,
   profileIds,
   profiles,
   resolve,
@@ -12,9 +10,10 @@ import {
 } from "@devkit/core";
 import { apply } from "./apply.ts";
 import { detect, inspect, verify } from "./local.ts";
+import { readPortable } from "./portable-file.ts";
 
 const help =
-  "Usage: devkit doctor [--json] | profiles | plan | diff | verify | upgrade | apply [--profile <id> | --manifest <file>] [--confirm-wsl2] [--json]";
+  "Usage: devkit doctor [--json] | profiles | validate | plan | diff | verify | upgrade | apply [--profile <id> | --manifest <file>] [--confirm-wsl2] [--dry-run] [--json]";
 const json = (value: unknown) => console.log(JSON.stringify(value, null, 2));
 
 async function main() {
@@ -24,6 +23,7 @@ async function main() {
       profile: { type: "string" },
       manifest: { type: "string" },
       json: { type: "boolean" },
+      "dry-run": { type: "boolean" },
       "confirm-wsl2": { type: "boolean" },
       help: { type: "boolean" },
     },
@@ -35,6 +35,10 @@ async function main() {
   }
   if (
     positionals.length !== 1 ||
+    (values["dry-run"] && mode !== "apply") ||
+    (mode === "apply" && values.json && !values["dry-run"]) ||
+    values.profile === "" ||
+    values.manifest === "" ||
     (values.profile && values.manifest) ||
     (values.profile && !profileIds.some((id) => id === values.profile))
   ) {
@@ -44,49 +48,40 @@ async function main() {
     json(profiles);
     return;
   }
+  if (mode === "validate") {
+    if (!values.manifest) {
+      throw new Error("Usage: devkit validate --manifest FILE [--json]");
+    }
+    const manifest = await readPortable(values.manifest);
+    if (values.json) {
+      json({
+        valid: true,
+        schemaVersion: manifest.schemaVersion,
+        manifestVersion: manifest.manifestVersion,
+        digest: manifest.digest,
+        profile: manifest.profile,
+      });
+    } else {
+      console.log(
+        `Valid DevKit ${manifest.manifestVersion} manifest for profile ${manifest.profile}`,
+      );
+    }
+    return;
+  }
   if (process.platform !== "linux") {
     throw new Error("Local inspection and provisioning require Linux.");
   }
-  const platform = detect(!!values["confirm-wsl2"]);
-  const inventory = inspect(platform);
+  const detectTarget = () => detect(!!values["confirm-wsl2"]);
+  const platform = detectTarget();
   if (mode === "doctor") {
-    json({ platform, inventory });
+    json({ platform, inventory: inspect(platform) });
     return;
   }
-  const exported: unknown = values.manifest
-    ? JSON.parse(readFileSync(values.manifest, "utf8"))
+  const manifest = values.manifest
+    ? await readPortable(values.manifest)
     : undefined;
-  if (
-    exported &&
-    typeof exported === "object" &&
-    "manifestVersion" in exported &&
-    exported.manifestVersion !== manifestVersion
-  ) {
-    throw new Error(
-      "The selection manifest is from a different release. Regenerate it in the DevKit configurator.",
-    );
-  }
-  const manifest = values.manifest ? portableSchema.parse(exported) : undefined;
-  if (manifest && manifest.digest !== (await catalogueDigest())) {
-    throw new Error(
-      "The selection manifest catalogue has changed. Regenerate it in the DevKit configurator.",
-    );
-  }
-  const unspecifiedPlanningVersion =
-    manifest?.platform.version === "unknown" &&
-    platformStatus(manifest.platform) === "preview" &&
-    mode !== "apply";
-  if (
-    manifest &&
-    ((["arch", "distro", "wsl"] as const).some(
-      (key) => manifest.platform[key] !== platform[key],
-    ) ||
-      (!unspecifiedPlanningVersion &&
-        manifest.platform.version !== platform.version))
-  ) {
-    throw new Error(
-      "The selection manifest does not match the detected platform.",
-    );
+  if (manifest) {
+    matchPortableTarget(manifest.platform, platform, mode === "apply");
   }
   const selection = selectionSchema.parse({
     profile: manifest?.profile ?? values.profile ?? "minimal",
@@ -94,7 +89,10 @@ async function main() {
     include: manifest?.include,
     exclude: manifest?.exclude,
   });
-  const plan = resolve({ ...selection, inventory });
+  const plan = resolve({
+    ...selection,
+    inventory: inspect(platform, mode === "apply"),
+  });
   switch (mode) {
     case "verify": {
       const checks = verify(plan);
@@ -123,7 +121,11 @@ async function main() {
       });
       break;
     case "apply":
-      await apply(plan, selection);
+      await apply(plan, selection, {
+        dryRun: !!values["dry-run"],
+        json: !!values.json,
+        detect: detectTarget,
+      });
       break;
     case "plan":
       if (values.json) {
@@ -148,5 +150,5 @@ async function main() {
 }
 main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : "DevKit failed.");
-  process.exitCode = 1;
+  process.exitCode = error instanceof PortableError ? 3 : 1;
 });

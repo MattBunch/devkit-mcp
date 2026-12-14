@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DevKit catalogue source v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "architectures": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "x86_64",
+          "arm64"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "manifestVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "catalogue": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/package"
+      },
+      "minItems": 1
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/profile"
+      },
+      "minProperties": 1
+    },
+    "distributions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/distribution"
+      },
+      "minItems": 1
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/module"
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "architectures",
+    "manifestVersion",
+    "catalogue",
+    "profiles",
+    "distributions",
+    "modules"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "package": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "shell",
+            "utilities",
+            "version-control",
+            "runtime",
+            "agent",
+            "infrastructure",
+            "editor"
+          ]
+        },
+        "executable": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.+-]{0,127}$"
+            },
+            {
+              "const": ""
+            }
+          ]
+        },
+        "packages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.+-]{0,127}$"
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "binaries": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.+-]{0,127}$"
+          }
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "optionalDependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "configuration": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "desktop": {
+          "type": "boolean"
+        },
+        "nativeOnly": {
+          "type": "boolean"
+        },
+        "major": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "category",
+        "executable",
+        "packages",
+        "dependencies"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "packages"
+      ],
+      "additionalProperties": false
+    },
+    "distribution": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "releases": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(rolling|[0-9]{1,4}(\\.[0-9]{1,3}){0,2})$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "automatic": {
+              "type": "boolean"
+            },
+            "guide": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "releases",
+            "automatic",
+            "guide"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guide": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^https://[^\\s]+$"
+                },
+                {
+                  "const": ""
+                }
+              ]
+            },
+            "versionMode": {
+              "enum": [
+                "fixed",
+                "mixed",
+                "rolling",
+                "unspecified"
+              ]
+            },
+            "osReleaseId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "automatic": {
+              "const": false
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "guide",
+            "versionMode",
+            "osReleaseId",
+            "automatic"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "module": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "footprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "manual"
+        },
+        "review": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "repository",
+        "revision",
+        "prerequisites",
+        "footprint",
+        "limitation",
+        "status",
+        "review"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
