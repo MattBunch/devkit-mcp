@@ -36,7 +36,11 @@ func trustedExecutable(path string) error {
 	if filepath.Dir(resolved) != "/usr/bin" && filepath.Dir(resolved) != "/usr/sbin" {
 		return errors.New("unexpected system executable location")
 	}
-	info, err := os.Stat(resolved)
+	return trustedFile(resolved)
+}
+
+func trustedFile(path string) error {
+	info, err := os.Stat(path)
 	if err != nil {
 		return err
 	}
@@ -158,7 +162,10 @@ func SystemToolAvailable(name string) bool {
 	if !packageToken.MatchString(name) {
 		return false
 	}
-	return trustedExecutable("/usr/bin/"+name) == nil || trustedExecutable("/usr/sbin/"+name) == nil
+	// Availability is evidence only. Stat follows distribution wrappers such
+	// as /usr/bin/psql -> /usr/share/postgresql-common/pg_wrapper.
+	// Commands we execute still go through trustedExecutable.
+	return trustedFile("/usr/bin/"+name) == nil || trustedFile("/usr/sbin/"+name) == nil
 }
 
 var nodeVersion = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)

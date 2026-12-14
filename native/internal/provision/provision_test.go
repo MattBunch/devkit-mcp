@@ -185,3 +185,35 @@ func TestRPMInventoryMatchesArchitecture(t *testing.T) {
 		t.Fatalf("unexpected RPM inventory: %#v", snapshot)
 	}
 }
+
+func TestToolWrapperAndCommandPolicies(t *testing.T) {
+	dir := t.TempDir()
+	wrapper := filepath.Join(dir, "share", "postgresql-common", "pg_wrapper")
+	if err := os.MkdirAll(filepath.Dir(wrapper), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(wrapper, []byte("fixture"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "psql")
+	if err := os.Symlink(wrapper, link); err != nil {
+		t.Fatal(err)
+	}
+	if trustedExecutable(link) == nil {
+		t.Fatal("command escaped the system binary directories")
+	}
+	if (trustedFile(link) == nil) != (os.Geteuid() == 0) {
+		t.Fatal("wrapper ownership check failed")
+	}
+	for _, mode := range []os.FileMode{0644, 0775, 0757} {
+		if err := os.Chmod(wrapper, mode); err != nil {
+			t.Fatal(err)
+		}
+		if trustedFile(link) == nil {
+			t.Errorf("accepted unsafe wrapper mode %o", mode)
+		}
+	}
+	if SystemToolAvailable("../bin/sh") {
+		t.Fatal("accepted a path as a tool name")
+	}
+}
